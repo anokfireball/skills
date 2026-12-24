@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- impeccable-disable cream-palette: the warm mineral paper (#F5F4EF) is pinned by the learn design spec, section 6.1 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.title }} · {{ topic.title or topic.slug }}</title>
+  <meta name="description" content="{{ meta.description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>try{var d=document.documentElement,t=localStorage.getItem('learn-theme'),l=localStorage.getItem('learn-rail-left'),lw=localStorage.getItem('learn-rail-w');if(t==='dark'||t==='light')d.dataset.theme=t;if(l==='collapsed')d.setAttribute('data-rail-left','collapsed');if(lw&&/^\d+(px)?$/.test(lw))d.style.setProperty('--rail-w-custom',/px$/.test(lw)?lw:lw+'px');}catch(e){}</script>
+  <link rel="stylesheet" href="../../_assets/learn.css">
+{% if meta.math %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+{% endif %}
+  <script src="../topic-data.js" defer></script>
+  <script src="../../_assets/learn.js" defer></script>
+{% for s in meta.scripts %}
+  <script src="{{ s }}" defer></script>
+{% endfor %}
+</head>
+<body data-surface="reference">
+  <a class="skip-link" href="#ref-main">Skip to the manual</a>
+
+  <header class="ref-topbar">
+    <a class="topbar-home" href="../../index.html">
+      <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.2c1.8-.8 3.5-.8 5.2 0v8.2c-1.7-.8-3.4-.8-5.2 0z"/><path d="M13.2 4.2c-1.8-.8-3.5-.8-5.2 0v8.2c1.7-.8 3.4-.8 5.2 0z"/></svg>
+      Learnings
+    </a>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-topic" data-hydrate="back-to-lesson-crumb">{{ topic.title or topic.slug }}</span>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-now">Reference manual</span>
+    </nav>
+    <label class="ref-search">
+      <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.5 13.5"/></svg>
+      <input type="search" data-ref-filter placeholder="Filter · /" aria-label="Filter this reference manual" autocomplete="off" spellcheck="false">
+    </label>
+    <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span data-theme-icon aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9.6A5.4 5.4 0 0 1 6.4 3a5.4 5.4 0 1 0 6.6 6.6z"/></svg>
+      </span>
+    </button>
+  </header>
+
+  <div class="ref-shell">
+    <nav class="ref-index" aria-label="Manual index">
+      <div class="rail-block">
+        <p class="rail-label">Sections</p>
+        <ol>
+{% for sec in sections %}
+          <li><a href="#{{ sec.id }}">{{ sec.title }}</a></li>
+{% endfor %}
+        </ol>
+      </div>
+{% if glossary_entries %}
+      <div class="rail-block">
+        <details class="rail-drawer rail-glossary-drawer" data-ref-glossary-drawer>
+          <summary class="rail-drawer-summary"><span class="rail-label">Glossary jump ({{ glossary_entries | length }})</span><svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
+          <ul>
+{% for entry in glossary_entries %}
+            <li><a{% if entry.is_code %} class="is-code"{% endif %} href="#{{ entry.id }}">{{ entry.term }}</a></li>
+{% endfor %}
+          </ul>
+        </details>
+      </div>
+{% endif %}
+      <div class="rail-block">
+        <p class="rail-label">Source</p>
+        <p class="meta-line">{{ source_summary }}</p>
+      </div>
+      <div data-hydrate="back-to-lesson" class="rail-block rail-back-block">
+        <a class="rail-cta" href="{{ back_href }}">
+          <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 8H3.4M7.4 4 3.4 8l4 4"/></svg>
+          <span data-back-label>Back to lessons</span>
+        </a>
+      </div>
+    </nav>
+
+    <main class="ref-main" id="ref-main">
+      <header class="ref-head">
+        <h1>{{ meta.title }}</h1>
+        <p class="meta-line">
+          <span>Living manual</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>{{ updated_after }}</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Print ready</span>
+        </p>
+      </header>
+
+{{ body_html }}
+{% if sources_view %}
+      <section data-ref-section id="sources">
+        <h2>Sources</h2>
+        <ol class="ref-sources">
+{% for src in sources_view %}
+          <li id="source-{{ src.id }}" data-ref-item>
+            <p class="ref-source-line"><span class="ref-source-num">[{{ src.num }}]</span>{% if src.first_anchor %} <a class="cite-ref sidenote-backref" href="{{ src.first_anchor }}" aria-label="Back to first citation">↩</a>{% endif %} <span class="ref-source-title">{{ src.title }}</span></p>
+            <div class="ref-source-body">{{ src.body_html }}</div>
+          </li>
+{% endfor %}
+        </ol>
+      </section>
+{% endif %}
+{% if render_auto_glossary %}
+      <section data-ref-section id="glossary">
+        <h2>Glossary</h2>
+        <dl class="glossary">
+{% for entry in glossary_entries %}
+          <div data-ref-item>
+            <dt id="{{ entry.id }}"{% if entry.is_code %} class="is-code"{% endif %}>{{ entry.term }}</dt>
+            <dd>{{ entry.definition_html }}</dd>
+          </div>
+{% endfor %}
+        </dl>
+      </section>
+{% endif %}
+
+      <p data-ref-empty hidden>No entry matches that term.</p>
+
+      <footer class="ref-foot">
+        <p>{{ footer_source_html }}</p>
+        <p>Print this page for a one-page manual: navigation, filters, and buttons drop out.</p>
+        <div data-hydrate="back-to-lesson">
+          <a class="rail-cta" href="{{ back_href }}">
+            <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 8H3.4M7.4 4 3.4 8l4 4"/></svg>
+            <span data-back-label>Back to lessons</span>
+          </a>
+        </div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

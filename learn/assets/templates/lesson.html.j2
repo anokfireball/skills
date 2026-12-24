@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- impeccable-disable cream-palette: the warm mineral paper (#F5F4EF) is pinned by the learn design spec, section 6.1 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.title }} · {{ topic.title or topic.slug }}</title>
+  <meta name="description" content="{{ meta.description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>try{var d=document.documentElement,t=localStorage.getItem('learn-theme'),l=localStorage.getItem('learn-rail-left'),r=localStorage.getItem('learn-rail-right'),lw=localStorage.getItem('learn-rail-w'),rw=localStorage.getItem('learn-notes-w');if(t==='dark'||t==='light')d.dataset.theme=t;if(l==='collapsed')d.setAttribute('data-rail-left','collapsed');if(r!=='open')d.setAttribute('data-rail-right','collapsed');if(lw&&/^\d+(px)?$/.test(lw))d.style.setProperty('--rail-w-custom',/px$/.test(lw)?lw:lw+'px');if(rw&&/^\d+(px)?$/.test(rw))d.style.setProperty('--notes-w-custom',/px$/.test(rw)?rw:rw+'px');}catch(e){}</script>
+  <link rel="stylesheet" href="../../_assets/learn.css">
+{% if meta.math %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+{% endif %}
+  <script src="../topic-data.js" defer></script>
+  <script src="../../_assets/learn.js" defer></script>
+{% for s in meta.scripts %}
+  <script src="{{ s }}" defer></script>
+{% endfor %}
+</head>
+<body data-surface="lesson" data-chapter-num="{{ chapter_num }}">
+  <a class="skip-link" href="#chapter-main">Skip to the chapter</a>
+
+  <header class="topbar">
+    <a class="topbar-home" href="../../index.html">
+      <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.2c1.8-.8 3.5-.8 5.2 0v8.2c-1.7-.8-3.4-.8-5.2 0z"/><path d="M13.2 4.2c-1.8-.8-3.5-.8-5.2 0v8.2c1.7-.8 3.4-.8 5.2 0z"/></svg>
+      Learnings
+    </a>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-topic" data-hydrate="title">{{ topic.title or topic.slug }}</span>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <div class="crumb-chapter" data-chapter-menu>
+        <button type="button" class="crumb-chapter-trigger" data-chapter-trigger aria-expanded="false" aria-controls="learn-chapter-menu" aria-haspopup="true">
+          <span class="crumb-now" data-hydrate="chapter-count">Chapter {{ chapter_num_pad }} / {{ total_chapters_pad }}</span>
+          <svg class="icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10.5 12 6.5"/></svg>
+        </button>
+        <div class="crumb-chapter-popover" id="learn-chapter-menu" data-chapter-popover hidden>
+          <p class="rail-label">Chapters</p>
+          <div data-hydrate="chapters">
+            <ol class="chapter-list">
+{% for ch in chapters_nav %}
+              <li class="chapter-item{% if ch.is_current %} is-current{% endif %}">
+{% if ch.status == 'planned' %}
+                <span class="chapter-link is-planned" data-chapter-status="planned">
+                  <span class="chapter-num">{{ ch.num_pad }}</span>
+                  <span class="chapter-title">{{ ch.title }}</span>
+                  <span class="chapter-state">Planned</span>
+                </span>
+{% else %}
+                <a class="chapter-link{% if ch.is_current %} is-active{% endif %}" href="{{ ch.href }}"{% if ch.is_current %} aria-current="page"{% endif %}>
+                  <span class="chapter-num">{{ ch.num_pad }}</span>
+                  <span class="chapter-title">{{ ch.title }}</span>
+{% if ch.status in ('completed', 'read') %}
+                  <span class="chapter-state" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 6.5 12 13 4.5"/></svg>
+                  </span>
+                  <span class="sr-only"> (Completed)</span>
+{% endif %}
+                </a>
+{% endif %}
+              </li>
+{% endfor %}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <div class="topbar-right">
+      <div class="topbar-mastery" data-mastery-menu>
+        <button type="button" class="icon-btn topbar-mastery-trigger" data-mastery-trigger aria-expanded="false" aria-controls="learn-mastery-menu" aria-haspopup="true">
+          <span class="mastery-word">Mastery</span>
+          <span class="mastery-score" data-mastery-avg>0.0 / 5</span>
+          <span class="mastery-rusty-dot" data-mastery-rusty hidden title="Has rusty subskill"></span>
+          <svg class="icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10.5 12 6.5"/></svg>
+        </button>
+        <div class="topbar-mastery-popover" id="learn-mastery-menu" data-mastery-popover hidden>
+          <p class="rail-label">Subskill mastery ({{ subskills_view|length }})</p>
+          <div data-hydrate="subskills">
+            <ul class="skill-list">
+{% for sub in subskills_view %}
+              <li class="skill{% if sub.rusty %} is-rusty{% endif %}" data-subskill="{{ sub.id }}" data-level="{{ sub.level }}">
+                <div class="skill-head"><span class="skill-name">{{ sub.name }}</span>{% if sub.rusty %}<span class="badge badge-rusty skill-flag" data-rusty-badge>Rusty</span>{% endif %}{% if sub.deferred %}<span class="badge badge-soft">Deferred</span>{% endif %}<span class="skill-level">{{ sub.level }}/5</span></div>
+                <div class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ sub.level }}" aria-label="{{ sub.name }} mastery"><div class="meter-fill{% if sub.rusty %} is-rusty{% endif %}" style="width:{{ sub.pct }}%"></div></div>
+              </li>
+{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span data-theme-icon aria-hidden="true">
+          <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9.6A5.4 5.4 0 0 1 6.4 3a5.4 5.4 0 1 0 6.6 6.6z"/></svg>
+        </span>
+      </button>
+      <button type="button" class="icon-btn toc-toggle" data-toc-toggle aria-expanded="false" aria-controls="learn-toc">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+        <span class="sr-only">Contents</span>
+      </button>
+    </div>
+    <div class="topbar-progress" aria-hidden="true"><span data-reading-progress></span></div>
+  </header>
+
+  <div class="toc-scrim" data-toc-scrim hidden></div>
+
+  <div class="workbench">
+    <nav class="rail-left" id="learn-toc" aria-label="Chapter contents">
+      <div class="rail-block">
+        <p class="rail-label">On this page</p>
+        <ul class="outline-list">
+{% for item in toc %}
+          <li><a class="outline-link" href="#{{ item.id }}" data-outline-link>{{ item.title }}</a></li>
+{% endfor %}
+        </ul>
+      </div>
+{% if landmarks %}
+      <div class="rail-block">
+        <p class="rail-label">Practice &amp; traces</p>
+        <ul class="outline-list landmark-list">
+{% for item in landmarks %}
+          <li><a class="outline-link landmark-link" href="#{{ item.id }}" data-landmark-link data-landmark-kind="{{ item.kind }}" data-landmark-target="{{ item.id }}"><span class="landmark-dot" aria-hidden="true"></span><span class="landmark-label">{{ item.label }}</span></a></li>
+{% endfor %}
+        </ul>
+      </div>
+{% endif %}
+{% if chapter_terms %}
+      <div class="rail-block">
+        <details class="rail-drawer rail-terms-drawer">
+          <summary class="rail-drawer-summary"><span class="rail-label">New terms ({{ chapter_terms | length }})</span><svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></summary>
+          <ul class="rail-terms-list">
+{% for entry in chapter_terms %}
+            <li><button type="button" class="rail-term-btn term{% if entry.is_code %} is-code{% endif %}" data-term="{{ entry.term }}" data-definition="{{ entry.definition_plain }}"><span>{{ entry.term }}</span></button></li>
+{% endfor %}
+          </ul>
+        </details>
+      </div>
+{% endif %}
+
+      <a class="rail-cta" href="../reference/index.html">
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.8 13.3 6 8 9.2 2.7 6z"/><path d="M2.7 9.2 8 12.4l5.3-3.2"/></svg>
+        Reference manual
+        <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>
+      </a>
+    </nav>
+
+    <main class="main-col" id="chapter-main">
+      <header class="chapter-head">
+        <h1>{{ meta.title }}</h1>
+        <p class="meta-line">
+          <span>Chapter {{ chapter_num_pad }}</span>
+{% if layer_label %}
+          <span class="sep" aria-hidden="true">·</span>
+          <span>{{ layer_label }}</span>
+{% endif %}
+          <span class="sep" aria-hidden="true">·</span>
+          <span>{{ read_minutes }} min read</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span data-hydrate="track-meta">{{ track_label }}</span>
+        </p>
+      </header>
+
+      <article class="prose">
+{{ body_html }}
+      </article>
+
+      <footer class="chapter-foot" data-hydrate="chapter-nav">
+        <nav class="chapter-pager" aria-label="Chapter pagination">
+{% if prev_chapter %}
+{% if prev_chapter.is_planned %}
+          <div class="chapter-nav-link is-planned" data-nav="prev">
+            <span class="chapter-nav-dir">Previous (planned)</span>
+            <span class="chapter-nav-title">{{ prev_chapter.num_pad }} · {{ prev_chapter.title }}</span>
+          </div>
+{% else %}
+          <a class="chapter-nav-link" data-nav="prev" href="{{ prev_chapter.href }}">
+            <span class="chapter-nav-dir">
+              <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+              <span>Previous chapter</span>
+            </span>
+            <span class="chapter-nav-title">{{ prev_chapter.num_pad }} · {{ prev_chapter.title }}</span>
+          </a>
+{% endif %}
+{% else %}
+          <div class="chapter-nav-spacer"></div>
+{% endif %}
+{% if next_chapter %}
+{% if next_chapter.is_planned %}
+          <div class="chapter-nav-link is-planned" data-nav="next">
+            <span class="chapter-nav-dir">Up next (after checkpoint)</span>
+            <span class="chapter-nav-title">{{ next_chapter.num_pad }} · {{ next_chapter.title }}</span>
+          </div>
+{% else %}
+          <a class="chapter-nav-link" data-nav="next" href="{{ next_chapter.href }}">
+            <span class="chapter-nav-dir">
+              <span>Next chapter</span>
+              <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+            </span>
+            <span class="chapter-nav-title">{{ next_chapter.num_pad }} · {{ next_chapter.title }}</span>
+          </a>
+{% endif %}
+{% else %}
+          <div class="chapter-nav-spacer"></div>
+{% endif %}
+        </nav>
+        <div class="chapter-foot-links">
+          <a href="../reference/index.html">Reference manual</a>
+          <a href="../../index.html">All topics</a>
+        </div>
+      </footer>
+    </main>
+
+    <aside class="rail-right" aria-label="Sources and margin notes">
+      <div class="sidenote-list">
+{% for note in sidenotes %}
+        <div class="sidenote"{% if note.id %} id="{{ note.id }}"{% endif %}{% if note.term %} data-sidenote-term="{{ note.term }}"{% endif %}>
+          <span class="sidenote-title">{% if note.cite_num %}{% if note.cite_href %}<a class="cite-ref sidenote-backref" href="{{ note.cite_href }}"{% if note.cite_source_id %} data-cite-backref="{{ note.cite_source_id }}"{% endif %} title="Jump to citation [{{ note.cite_num }}] in chapter">[{{ note.cite_num }}]</a> {% else %}<span class="sidenote-num">[{{ note.cite_num }}]</span> {% endif %}{% endif %}{{ note.title }}</span>
+          {{ note.body_html }}
+        </div>
+{% endfor %}
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
